@@ -1,6 +1,15 @@
 from abc import ABCMeta, abstractmethod
 import pickle
-from typing import Self
+from typing import Protocol, Self
+
+
+class SaveablePrototype(Protocol):
+    def save(self, file_path: str) -> None:
+        ...
+
+    @classmethod
+    def load(cls, file_path: str) -> Self:
+        ...
 
 
 class Saveable(metaclass=ABCMeta):
@@ -33,3 +42,6 @@ class Saveable(metaclass=ABCMeta):
             except Exception as e:
                 raise ValueError(f"Failed to load object from {file_path}: {e}")
         return obj
+
+    def __reduce__(self):
+        return super().__reduce__()

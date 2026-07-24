@@ -1,4 +1,4 @@
-from ..event import Event
+from ...event import Event
 from enum import StrEnum
 
 

@@ -1,5 +1,4 @@
-from game.display import GameWindow
-from game.display.keyboard_event import KeyboardEvent, KeyboardEventType
+from game.display import GameWindow, KeyboardEvent, KeyboardEventType
 from game.map import Map, Tile
 from game.player import Experience, Player
 
@@ -27,10 +26,15 @@ while a["xp", Experience].level < 18:
 
 print(f"Puissance au niveau 18 : {n}")
 
-map = Map.load("test.map")
+try:
+    map = Map.load("test.map")
+except FileNotFoundError:
+    map = Map("TestMap", 10, 10)
 print(map.tiles[0][0])  # Affiche la liste des tuiles à la position (0, 0)
-map.tiles[0][0].append(Tile())
+tile = Tile()
+map.tiles[0][0].append(tile)
 print(map.tiles[0][0])  # Affiche la liste des tuiles à la position (0, 0)
+tile.load_image("assets/tiles/grass.png")
 map.save("test.map")
 
 window = GameWindow()
@@ -54,4 +58,5 @@ frog.add_listener(lambda event: print("Frog key pressed."))
 frog.add_listener(lambda event: window.close())
 window.keyboard_manager.register(alt_f4_nothing)
 window.keyboard_manager.register(frog)
+window.add_draw(map.display)
 window.run()

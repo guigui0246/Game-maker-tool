@@ -1,3 +1,5 @@
+from pygame import Surface
+
 from ..component_holder import ComponentHolder
 from .tile import Tile
 from .entity import Entity
@@ -35,3 +37,13 @@ class Map(ComponentHolder, Saveable):
     @classmethod
     def load_format(cls, data: bytes) -> "Map":
         raise NotImplementedError()
+
+    def display(self, view: "Surface"):
+        width_ratio = view.get_width() / (self.width)
+        height_ratio = view.get_height() / (self.height)
+        for y in range(self.height):
+            for x in range(self.width):
+                for tile in self.tiles[y][x]:
+                    tile.display(view, (int(x * width_ratio), int(y * height_ratio)))
+        for entity in self.entities:
+            entity.display(view, (int(entity.position.x * width_ratio), int(entity.position.y * height_ratio)))
