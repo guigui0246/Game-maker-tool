@@ -1,5 +1,4 @@
-from pygame import Surface
-
+from ..display import Surface
 from ..component_holder import ComponentHolder
 from .tile import Tile
 from .entity import Entity

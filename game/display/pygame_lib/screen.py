@@ -1,7 +1,8 @@
 import pygame
-from typing import Callable
+from typing import Callable, cast
 
 from .keyboard_manager import KeyboardManager
+from .surface import Surface
 
 
 class GameWindow:
@@ -28,7 +29,7 @@ class GameWindow:
         self.keyboard_manager = KeyboardManager()
 
         self.update_callbacks: list[Callable[[float], None]] = []
-        self.draw_callbacks: list[Callable[[pygame.Surface], None]] = []
+        self.draw_callbacks: list[Callable[[Surface], None]] = []
 
         self.on_close: Callable[[], bool] | None = None
 
@@ -43,7 +44,7 @@ class GameWindow:
         """
         self.update_callbacks.append(callback)
 
-    def add_draw(self, callback: Callable[[pygame.Surface], None]):
+    def add_draw(self, callback: Callable[[Surface], None]):
         """
         Called every frame after update.
         """
@@ -63,7 +64,7 @@ class GameWindow:
             self.screen.fill((30, 30, 30))
 
             for callback in self.draw_callbacks:
-                callback(self.screen)
+                callback(cast(Surface, self.screen))
 
             pygame.display.flip()
 

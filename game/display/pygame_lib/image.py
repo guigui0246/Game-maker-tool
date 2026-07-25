@@ -1,6 +1,8 @@
 import logging
+from typing import cast
 
 import pygame
+from .surface import Surface
 
 
 class Image():
@@ -13,7 +15,7 @@ class Image():
             self.image_path = image_path
         elif self.image_path is None:
             raise ValueError("No image path provided.")
-        self.image = pygame.image.load(self.image_path)
+        self.image = cast(Surface, pygame.image.load(self.image_path))
 
     def save(self, image_path: str | None = None):
         if image_path is None:
@@ -22,19 +24,19 @@ class Image():
             raise ValueError("No image path to save.")
         self.load_safe()
         assert self.image is not None, "Image not loaded and failed to load safely."
-        pygame.image.save(self.image, image_path)
+        pygame.image.save(cast(pygame.Surface, self.image), image_path)
 
     def load_safe(self, image_path: str | None = None):
         try:
             self.load(image_path)
         except Exception as e:
             logging.warning(f"Failed to load image from {self.image_path}: {repr(e)}")
-            self.image = pygame.Surface((100, 100))
+            self.image = Surface((100, 100))
             self.image.fill((255, 0, 255))
             self.image.fill((0, 0, 0), ((0, 0), (50, 50)))
             self.image.fill((0, 0, 0), ((50, 50), (100, 100)))
 
-    def display(self, surface: pygame.Surface, position: tuple[int, int]):
+    def display(self, surface: Surface, position: tuple[int, int]):
         if self.image is None:
             self.load_safe()
         assert self.image is not None, "Image not loaded and failed to load safely."
