@@ -8,7 +8,7 @@ from .surface import Surface
 class Image():
     def __init__(self, image_path: str | None = None):
         self.image_path = image_path
-        self.image = None
+        self.image: Surface | None = None
 
     def load(self, image_path: str | None = None):
         if image_path is not None:

@@ -1,10 +1,9 @@
 from collections.abc import Iterable
 from typing import Any, Literal, TypeAlias, overload
 
-from pygame.bufferproxy import BufferProxy
-from pygame.color import Color
-from pygame.rect import FRect, Rect
-from pygame.typing import (
+from .color import Color
+from .rect import FRect, Rect
+from ..typing import (
     ColorLike,
     Point,
     RectLike,
@@ -810,62 +809,6 @@ class Surface:
         alpha value.
 
         This function will temporarily lock and unlock the Surface as needed.
-        """
-
-    def get_view(self, kind: _ViewKind = "2", /) -> BufferProxy:
-        """Return a buffer view of the Surface's pixels.
-
-        Return an object which exports a Surface's internal pixel buffer as
-        a C level array struct, Python level array interface or a C level
-        buffer interface. The new buffer protocol is supported.
-
-        The kind argument is the length 1 string '0', '1', '2', '3',
-        'r', 'g', 'b', or 'a'. The letters are case insensitive;
-        'A' will work as well. The argument can be either a Unicode or byte (char)
-        string. The default is '2'.
-
-        '0' returns a contiguous unstructured bytes view. No Surface shape
-        information is given. A ``ValueError`` is raised if the Surface's pixels
-        are discontinuous.
-
-        '1' returns a (Surface.width * Surface.height) array of continuous
-        pixels. A ``ValueError`` is raised if the Surface pixels are
-        discontinuous.
-
-        '2' returns a (Surface.width, Surface.height) array of raw pixels.
-        The pixels are Surface-bytesize-d unsigned integers. The pixel format is
-        Surface specific. The 3 byte unsigned integers of 24 bit Surfaces are
-        unlikely accepted by anything other than other pygame functions.
-
-        '3' returns a (Surface.width, Surface.height, 3) array of ``RGB`` color
-        components. Each of the red, green, and blue components are unsigned
-        bytes. Only 24-bit and 32-bit Surfaces are supported. The color
-        components must be in either ``RGB`` or ``BGR`` order within the pixel.
-
-        'r' for red, 'g' for green, 'b' for blue, and 'a' for alpha return a
-        (Surface.width, Surface.height) view of a single color component within a
-        Surface: a color plane. Color components are unsigned bytes. Both 24-bit
-        and 32-bit Surfaces support 'r', 'g', and 'b'. Only 32-bit Surfaces with
-        ``SRCALPHA`` support 'a'.
-
-        The Surface is locked only when an exposed interface is accessed.
-        For new buffer interface accesses, the Surface is unlocked once the
-        last buffer view is released. For array interface and old buffer
-        interface accesses, the Surface remains locked until the BufferProxy
-        object is released.
-        """
-
-    def get_buffer(self) -> BufferProxy:
-        """Acquires a buffer object for the pixels of the Surface.
-
-        Return a buffer object for the pixels of the Surface. The buffer can be
-        used for direct pixel access and manipulation. Surface pixel data is
-        represented as an unstructured block of memory, with a start address
-        and length in bytes. The data need not be contiguous. Any gaps are
-        included in the length, but otherwise ignored.
-
-        This method implicitly locks the Surface. The lock will be released when
-        the returned :mod:`pygame.BufferProxy` object is garbage collected.
         """
 
     def get_blendmode(self) -> int: ...

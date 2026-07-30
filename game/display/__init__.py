@@ -3,10 +3,24 @@ try:
     from .pygame_lib import (
         KeyboardEvent,
         KeyboardEventType,
-        KeyboardManager,
+        EventManager,
         GameWindow,
         Image,
-        Surface
+        Surface,
+        Button,
+        Label,
+        Panel,
+        TextBox,
+        UIManager,
+        MouseEvent,
+        MouseEventType,
+        Event,
+        Rect,
+        Font,
+        font,
+        draw,
+        Color,
+        FRect,
     )
 except ImportError:
     raise ImportError("Pygame is not installed. Please install it to use the pygame_lib module.")
@@ -19,8 +33,22 @@ except ImportError:
 __all__ = [
     "KeyboardEvent",
     "KeyboardEventType",
-    "KeyboardManager",
+    "EventManager",
     "GameWindow",
     "Image",
-    "Surface"
+    "Surface",
+    "Button",
+    "Label",
+    "Panel",
+    "TextBox",
+    "UIManager",
+    "MouseEvent",
+    "MouseEventType",
+    "Event",
+    "Rect",
+    "Font",
+    "font",
+    "draw",
+    "Color",
+    "FRect",
 ]

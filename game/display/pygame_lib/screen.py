@@ -1,8 +1,9 @@
 import pygame
 from typing import Callable, cast
 
-from .keyboard_manager import KeyboardManager
+from .event_manager import EventManager
 from .surface import Surface
+from .event import Event
 
 
 class GameWindow:
@@ -13,6 +14,8 @@ class GameWindow:
         title: str = "Game"
     ):
         pygame.init()
+        pygame.display.init()
+        pygame.font.init()
 
         self.width = width
         self.height = height
@@ -26,16 +29,36 @@ class GameWindow:
         self.clock = pygame.time.Clock()
         self.running = False
 
-        self.keyboard_manager = KeyboardManager()
+        self.keyboard_manager = EventManager()
 
         self.update_callbacks: list[Callable[[float], None]] = []
         self.draw_callbacks: list[Callable[[Surface], None]] = []
+
+        self.mouse_down_callbacks: list[Callable[[int, tuple[int, int]], None]] = []
+        self.mouse_up_callbacks: list[Callable[[int, tuple[int, int]], None]] = []
+        self.mouse_motion_callbacks: list[
+            Callable[[tuple[int, int], tuple[int, int], tuple[bool, bool, bool]], None]
+        ] = []
+        self.mouse_wheel_callbacks: list[Callable[[int, int, bool], None]] = []
+
+        self.event_filters: list[Callable[[Event], bool]] = []
 
         self.on_close: Callable[[], bool] | None = None
 
         self._ignore_next_quit = False
         self._trigger_quit = False
         self.catch_alt_f4 = False
+
+    def add_event_filter(self, callback: Callable[[Event], bool]):
+        """
+        Called for every event before keyboard/mouse callbacks.
+        Return True to consume the event.
+        """
+        self.event_filters.append(callback)
+
+    def remove_event_filter(self, callback: Callable[[Event], bool]):
+        if callback in self.event_filters:
+            self.event_filters.remove(callback)
 
     def add_update(self, callback: Callable[[float], None]):
         """
@@ -49,6 +72,37 @@ class GameWindow:
         Called every frame after update.
         """
         self.draw_callbacks.append(callback)
+
+    def add_mouse_down(self, callback: Callable[[int, tuple[int, int]], None]):
+        """
+        Called when a mouse button is pressed.
+        Receives (button, (x, y)).
+        """
+        self.mouse_down_callbacks.append(callback)
+
+    def add_mouse_up(self, callback: Callable[[int, tuple[int, int]], None]):
+        """
+        Called when a mouse button is released.
+        Receives (button, (x, y)).
+        """
+        self.mouse_up_callbacks.append(callback)
+
+    def add_mouse_motion(
+        self,
+        callback: Callable[[tuple[int, int], tuple[int, int], tuple[bool, bool, bool]], None]
+    ):
+        """
+        Called when the mouse moves.
+        Receives (position, rel, buttons).
+        """
+        self.mouse_motion_callbacks.append(callback)
+
+    def add_mouse_wheel(self, callback: Callable[[int, int, bool], None]):
+        """
+        Called when the mouse wheel is scrolled.
+        Receives (x, y, flipped).
+        """
+        self.mouse_wheel_callbacks.append(callback)
 
     def run(self, fps: int = 60):
         self.running = True
@@ -68,8 +122,6 @@ class GameWindow:
 
             pygame.display.flip()
 
-        pygame.quit()
-
     def close(self):
         self.running = False
 
@@ -88,8 +140,17 @@ class GameWindow:
                     self._ignore_next_quit = False
                     continue
                 self._trigger_quit = True
+                continue
 
-            elif event.type == pygame.KEYDOWN:
+            consumed = False
+            for event_filter in self.event_filters:
+                if event_filter(cast(Event, event)):
+                    consumed = True
+                    break
+            if consumed:
+                continue
+
+            if event.type == pygame.KEYDOWN:
                 self.keyboard_manager.key_down(
                     self.convert_key(event.key)
                 )
@@ -98,6 +159,23 @@ class GameWindow:
                 self.keyboard_manager.key_up(
                     self.convert_key(event.key)
                 )
+
+            elif event.type == pygame.MOUSEBUTTONDOWN:
+                for callback in self.mouse_down_callbacks:
+                    callback(event.button, event.pos)
+
+            elif event.type == pygame.MOUSEBUTTONUP:
+                for callback in self.mouse_up_callbacks:
+                    callback(event.button, event.pos)
+
+            elif event.type == pygame.MOUSEMOTION:
+                for callback in self.mouse_motion_callbacks:
+                    callback(event.pos, event.rel, event.buttons)
+
+            elif event.type == pygame.MOUSEWHEEL:
+                for callback in self.mouse_wheel_callbacks:
+                    callback(event.x, event.y, getattr(event, "flipped", False))
+
         if not self._trigger_quit:
             return
         self._trigger_quit = False
