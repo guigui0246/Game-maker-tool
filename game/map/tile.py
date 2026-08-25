@@ -1,6 +1,5 @@
-import pygame
-
 from ..saving import Saveable
+from ..display import Surface
 from ..component_holder import ComponentHolder
 from ..display import Image
 
@@ -22,7 +21,7 @@ class Tile(ComponentHolder, Saveable):
     def load_format(cls, data: bytes) -> "Tile":
         raise NotImplementedError()
 
-    def display(self, view: pygame.Surface, position: tuple[int, int]):
+    def display(self, view: Surface, position: tuple[int, int]):
         if self.image is None:
             self.image = Image()
         self.image.display(view, position)

@@ -16,6 +16,7 @@ import pygame_gui
 from pygame_gui.elements import UIButton, UILabel, UIPanel, UITextEntryLine
 from .rect import Rect
 from .surface import Surface
+from .event import Event
 
 
 class _UIElement:
@@ -61,7 +62,10 @@ class _TextBox(_UIElement):
 class TextBox():
     """Public interface for a text box."""
     def __init__(self, manager: UIManager, rect: Rect, initial: str = ""):
-        self._impl = _TextBox(manager._impl, rect, initial)
+        if isinstance(manager, UIManager):  # type: ignore
+            self._impl = _TextBox(manager._impl, rect, initial)
+        else:
+            self._impl = _TextBox(manager, rect, initial)
 
     @property
     def text(self) -> str:
@@ -112,7 +116,10 @@ class _Button(_UIElement):
 class Button():
     """Public interface for a button."""
     def __init__(self, manager: UIManager, rect: Rect, text: str = ""):
-        self._impl = _Button(manager._impl, rect, text)
+        if isinstance(manager, UIManager):  # type: ignore
+            self._impl = _Button(manager._impl, rect, text)
+        else:
+            self._impl = _Button(manager, rect, text)
 
     @property
     def text(self) -> str:
@@ -153,7 +160,10 @@ class _Label(_UIElement):
 class Label():
     """Public interface for a label."""
     def __init__(self, manager: UIManager, rect: Rect, text: str = ""):
-        self._impl = _Label(manager._impl, rect, text)
+        if isinstance(manager, UIManager):  # type: ignore
+            self._impl = _Label(manager._impl, rect, text)
+        else:
+            self._impl = _Label(manager, rect, text)
 
     @property
     def text(self) -> str:
@@ -180,7 +190,10 @@ class _Panel(_UIElement):
 class Panel():
     """Public interface for a panel."""
     def __init__(self, manager: UIManager, rect: Rect):
-        self._impl = _Panel(manager._impl, rect)
+        if isinstance(manager, UIManager):  # type: ignore
+            self._impl = _Panel(manager._impl, rect)
+        else:
+            self._impl = _Panel(manager, rect)
 
     def kill(self) -> None:
         self._impl.kill()
@@ -283,6 +296,9 @@ class UIManager():
     """Public interface for the UI manager."""
     def __init__(self, window_size: tuple[int, int], theme_path: str | None = None):
         self._impl = _UIManager(window_size, theme_path)
+
+    def process_event(self, event: Event) -> bool:
+        return self._impl.process_event(event)
 
     def update(self, dt: float) -> None:
         self._impl.update(dt)
