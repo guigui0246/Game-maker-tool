@@ -1,4 +1,4 @@
-from game.display import GameWindow, KeyboardEvent, KeyboardEventType
+from game.display import GameWindow, KeyboardEvent, KeyboardEventType, CursorTypes
 from game.map import Map, Tile
 from game.player import Experience, Player
 
@@ -58,5 +58,11 @@ frog.add_listener(lambda event: print("Frog key pressed."))
 frog.add_listener(lambda event: window.close())
 window.keyboard_manager.register(alt_f4_nothing)
 window.keyboard_manager.register(frog)
-window.add_draw(map.display)
+# window.add_draw(map.display)
+window.set_title("Game Maker Tool")
+window.set_resizable(True)
+window.set_cursor(CursorTypes.SYSTEM_CURSOR_SIZEALL)
+window.set_borderless(True)
+window.set_size(0, 0)
+window.set_window_transparency(True)
 window.run()

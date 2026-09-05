@@ -61,6 +61,7 @@ from . import font
 from . import key
 from . import mouse
 from . import transform
+from .cursors import Cursor, CursorTypes
 
 
 __all__ = [
@@ -137,5 +138,7 @@ __all__ = [
     "draw",
     "key",
     "mouse",
+    "Cursor",
+    "CursorTypes",
     "transform"
 ]

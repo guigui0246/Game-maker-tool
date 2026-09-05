@@ -74,6 +74,8 @@ try:
         key,
         mouse,
         transform,
+        Cursor,
+        CursorTypes,
     )
 except ModuleNotFoundError as e:
     if str(e) == "No module named 'pygame'" or "pygame" in str(e):
@@ -160,4 +162,6 @@ __all__ = [
     "key",
     "mouse",
     "transform",
+    "Cursor",
+    "CursorTypes",
 ]

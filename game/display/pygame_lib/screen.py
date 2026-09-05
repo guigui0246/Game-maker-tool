@@ -4,6 +4,10 @@ from typing import Callable, cast
 from .event_manager import EventManager
 from .surface import Surface
 from .event import Event
+from .cursors import Cursor, CursorTypes
+
+
+_surface_getter = cast(Callable[[], Surface], pygame.display.get_surface)
 
 
 class GameWindow:
@@ -16,9 +20,6 @@ class GameWindow:
         pygame.init()
         pygame.display.init()
         pygame.font.init()
-
-        self.width = width
-        self.height = height
 
         self.screen = pygame.display.set_mode(
             (width, height)
@@ -48,6 +49,14 @@ class GameWindow:
         self._ignore_next_quit = False
         self._trigger_quit = False
         self.catch_alt_f4 = False
+
+    @property
+    def width(self) -> int:
+        return self.screen.get_width()
+
+    @property
+    def height(self) -> int:
+        return self.screen.get_height()
 
     def add_event_filter(self, callback: Callable[[Event], bool]):
         """
@@ -115,10 +124,11 @@ class GameWindow:
             for callback in self.update_callbacks:
                 callback(dt)
 
-            self.screen.fill((30, 30, 30))
+            self.screen.fill((30, 30, 30, 0))
+            self.screen.set_alpha(0)
 
             for callback in self.draw_callbacks:
-                callback(cast(Surface, self.screen))
+                callback(self.screen)
 
             pygame.display.flip()
 
@@ -144,7 +154,7 @@ class GameWindow:
 
             consumed = False
             for event_filter in self.event_filters:
-                if event_filter(cast(Event, event)):
+                if event_filter(event):
                     consumed = True
                     break
             if consumed:
@@ -200,3 +210,109 @@ class GameWindow:
             return "alt"
 
         return name.lower()
+
+    def set_title(self, title: str):
+        pygame.display.set_caption(title)
+
+    def get_size(self) -> tuple[int, int]:
+        return self.width, self.height
+
+    def _set_display_mode(self, flags: int = 0):
+        current_flags = _surface_getter().get_flags()
+        self.screen = pygame.display.set_mode(
+            (self.width, self.height), current_flags | flags
+        )
+
+    def set_size(self, width: int, height: int):
+        flags = _surface_getter().get_flags()
+        self.screen = pygame.display.set_mode((width, height), flags)
+
+    def set_fullscreen(self, fullscreen: bool):
+        flags = _surface_getter().get_flags()
+        if fullscreen:
+            flags |= pygame.FULLSCREEN
+        else:
+            flags &= ~pygame.FULLSCREEN
+        self.screen = pygame.display.set_mode((self.width, self.height), flags)
+
+    def set_resizable(self, resizable: bool):
+        flags = _surface_getter().get_flags()
+        if resizable:
+            flags |= pygame.RESIZABLE
+        else:
+            flags &= ~pygame.RESIZABLE
+        self.screen = pygame.display.set_mode((self.width, self.height), flags)
+
+    def set_borderless(self, borderless: bool):
+        flags = _surface_getter().get_flags()
+        if borderless:
+            flags |= pygame.NOFRAME
+        else:
+            flags &= ~pygame.NOFRAME
+        self.screen = pygame.display.set_mode((self.width, self.height), flags)
+
+    def set_scaled(self, scaled: bool):
+        flags = _surface_getter().get_flags()
+        if scaled:
+            flags |= pygame.SCALED
+        else:
+            flags &= ~pygame.SCALED
+        self.screen = pygame.display.set_mode((self.width, self.height), flags)
+
+    def set_visible(self, visible: bool):
+        flags = _surface_getter().get_flags()
+        if visible:
+            flags |= pygame.SHOWN
+        else:
+            flags |= pygame.HIDDEN
+            flags &= ~pygame.SHOWN
+        self.screen = pygame.display.set_mode((self.width, self.height), flags)
+
+    def set_icon(self, icon: Surface):
+        pygame.display.set_icon(icon)
+
+    def set_cursor(self, cursor: Cursor | CursorTypes):
+        if isinstance(cursor, CursorTypes):
+            cursor = Cursor(cursor)
+        pygame.mouse.set_cursor(cursor)  # type: ignore
+
+    def set_mouse_visible(self, visible: bool):
+        pygame.mouse.set_visible(visible)
+
+    def is_displayed(self) -> bool:
+        return pygame.display.get_active()
+
+    def is_fullscreen(self) -> bool:
+        display = _surface_getter()
+        return bool(display.get_flags() & pygame.FULLSCREEN)
+
+    def is_resizable(self) -> bool:
+        display = _surface_getter()
+        return bool(display.get_flags() & pygame.RESIZABLE)
+
+    def is_borderless(self) -> bool:
+        display = _surface_getter()
+        return bool(display.get_flags() & pygame.NOFRAME)
+
+    def is_scaled(self) -> bool:
+        display = _surface_getter()
+        return bool(display.get_flags() & pygame.SCALED)
+
+    def is_visible(self) -> bool:
+        display = _surface_getter()
+        return bool(display.get_flags() & pygame.SHOWN)
+
+    def is_focused(self) -> bool:
+        return pygame.mouse.get_focused()
+        # display = _surface_getter()
+        # if display is None:
+        #     return False
+        # return bool(display.get_flags() & pygame.ACTIVEEVENT)
+
+    def set_window_transparency(self, transparent: bool):
+        flags = _surface_getter().get_flags()
+        if transparent:
+            flags |= pygame.SRCALPHA
+        else:
+            flags &= ~pygame.SRCALPHA
+        self.screen = pygame.display.set_mode((self.width, self.height), flags)
